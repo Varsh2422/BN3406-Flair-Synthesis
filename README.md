@@ -20,14 +20,24 @@ C: Extension:	Pix2pix with an additional SSIM loss term
 Quantitative results and verified run commands will be added as implementation and experiments are completed.
 
 Repository organisation
-Location	Purpose
-configs/	Shared model and experiment settings
-docs/	Design decisions, meeting notes, and implementation instructions
-notebooks/	Colab notebooks for inspection, training, and demonstrations
-results/figures/	Selected learning curves and reconstruction figures
-results/metrics/	Small CSV files containing evaluation results
-splits/	Fixed patient-grouped training, validation, and test lists
-src/	Reusable loading, training, inference, and evaluation code
-src/models/	Model architectures, including the shared U-Net generator
-.gitignore	Rules excluding data, checkpoints, temporary files, and credentials
-requirements.txt	Python dependencies, with versions recorded after environment verification
+- Location/	Purpose
+- configs/	
+  Shared model and experiment settings
+- docs/	
+  Design decisions, meeting notes, and implementation instructions
+- notebooks/	
+  Colab notebooks for inspection, training, and demonstrations
+- results/figures/	
+  Selected learning curves and reconstruction figures
+- results/metrics/	
+  Small CSV files containing evaluation results
+- splits/	
+  Fixed patient-grouped training, validation, and test lists
+- src/	
+  Reusable loading, training, inference, and evaluation code
+- src/models/	
+  Model architectures, including the shared U-Net generator
+- .gitignore	
+  Rules excluding data, checkpoints, temporary files, and credentials
+- requirements.txt	
+  Python dependencies, with versions recorded after environment verification
