@@ -1,0 +1,207 @@
+[1mdiff --git a/.gitignore b/.gitignore[m
+[1mindex 6f596e1..5e9753c 100644[m
+[1m--- a/.gitignore[m
+[1m+++ b/.gitignore[m
+[36m@@ -218,3 +218,32 @@[m [m__marimo__/[m
+ [m
+ # Streamlit[m
+ .streamlit/secrets.toml[m
+[32m+[m[32m# MRI data and processed arrays[m
+[32m+[m[32m/data/[m
+[32m+[m[32m/datasets/[m
+[32m+[m[32m/cache/[m
+[32m+[m[32m*.nii[m
+[32m+[m[32m*.nii.gz[m
+[32m+[m[32m*.nrrd[m
+[32m+[m[32m*.mha[m
+[32m+[m[32m*.npy[m
+[32m+[m[32m*.npz[m
+[32m+[m
+[32m+[m[32m# Model weights[m
+[32m+[m[32m/checkpoints/[m
+[32m+[m[32m*.pt[m
+[32m+[m[32m*.pth[m
+[32m+[m[32m*.ckpt[m
+[32m+[m[32m*.safetensors[m
+[32m+[m
+[32m+[m[32m# Large generated outputs and training logs[m
+[32m+[m[32m/outputs/[m
+[32m+[m[32m/runs/[m
+[32m+[m[32m/logs/[m
+[32m+[m[32m/wandb/[m
+[32m+[m
+[32m+[m[32m# Machine-specific settings and credentials[m
+[32m+[m[32mconfigs/local.yaml[m
+[32m+[m[32m.env[m
+[32m+[m[32m.env.*[m
+[32m+[m[32m!.env.example[m
+\ No newline at end of file[m
+[1mdiff --git a/src/models/unet.py b/src/models/unet.py[m
+[1mnew file mode 100644[m
+[1mindex 0000000..bcab917[m
+[1m--- /dev/null[m
+[1m+++ b/src/models/unet.py[m
+[36m@@ -0,0 +1,207 @@[m
+[32m+[m[32m"""Baseline 2D U-Net for T1n + T1c + T2w -> T2-FLAIR synthesis."""[m
+[32m+[m
+[32m+[m[32mimport torch[m
+[32m+[m[32mfrom torch import nn[m
+[32m+[m[32mfrom torch.nn import functional as F[m
+[32m+[m
+[32m+[m
+[32m+[m[32mclass DoubleConv(nn.Sequential):[m
+[32m+[m[32m    """Two 3x3 convolutions, each followed by ReLU."""[m
+[32m+[m
+[32m+[m[32m    def __init__(self, in_channels, out_channels):[m
+[32m+[m[32m        super().__init__([m
+[32m+[m[32m            nn.Conv2d(in_channels, out_channels, kernel_size=3, padding=1),[m
+[32m+[m[32m            nn.ReLU(inplace=True),[m
+[32m+[m[32m            nn.Conv2d(out_channels, out_channels, kernel_size=3, padding=1),[m
+[32m+[m[32m            nn.ReLU(inplace=True),[m
+[32m+[m[32m        )[m
+[32m+[m
+[32m+[m
+[32m+[m[32mclass UNet2D(nn.Module):[m
+[32m+[m[32m    """[m
+[32m+[m[32m    Input:  (B, 3, H, W), with channels ordered T1n, T1c, T2w.[m
+[32m+[m[32m    Output: (B, 1, H, W), containing predicted FLAIR intensities.[m
+[32m+[m
+[32m+[m[32m    Default output is linear. Optional activations:[m
+[32m+[m[32m    'sigmoid' for [0, 1] or 'tanh' for [-1, 1] targets.[m
+[32m+[m[32m    """[m
+[32m+[m
+[32m+[m[32m    def __init__([m
+[32m+[m[32m        self,[m
+[32m+[m[32m        in_channels=3,[m
+[32m+[m[32m        out_channels=1,[m
+[32m+[m[32m        features=(32, 64, 128, 256),[m
+[32m+[m[32m        output_activation="identity",[m
+[32m+[m[32m    ):[m
+[32m+[m[32m        super().__init__()[m
+[32m+[m
+[32m+[m[32m        features = tuple(features)[m
+[32m+[m
+[32m+[m[32m        if not features or any(w <= 0 for w in features):[m
+[32m+[m[32m            raise ValueError("features must contain positive channel widths.")[m
+[32m+[m
+[32m+[m[32m        if in_channels <= 0 or out_channels <= 0:[m
+[32m+[m[32m            raise ValueError("Channel counts must be positive.")[m
+[32m+[m
+[32m+[m[32m        activations = {[m
+[32m+[m[32m            "identity": nn.Identity,[m
+[32m+[m[32m            "sigmoid": nn.Sigmoid,[m
+[32m+[m[32m            "tanh": nn.Tanh,[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        if output_activation not in activations:[m
+[32m+[m[32m            raise ValueError("Use identity, sigmoid, or tanh.")[m
+[32m+[m
+[32m+[m[32m        self.in_channels = in_channels[m
+[32m+[m[32m        self.min_size = 2 ** len(features)[m
+[32m+[m
+[32m+[m[32m        self.pool = nn.MaxPool2d(kernel_size=2, stride=2)[m
+[32m+[m
+[32m+[m[32m        # Encoder: extract features at progressively smaller resolutions.[m
+[32m+[m[32m        self.encoders = nn.ModuleList()[m
+[32m+[m
+[32m+[m[32m        channels = in_channels[m
+[32m+[m
+[32m+[m[32m        for width in features:[m
+[32m+[m[32m            self.encoders.append(DoubleConv(channels, width))[m
+[32m+[m[32m            channels = width[m
+[32m+[m
+[32m+[m[32m        # Bottleneck: deepest part of the network.[m
+[32m+[m[32m        self.bottleneck = DoubleConv(channels, channels * 2)[m
+[32m+[m[32m        channels *= 2[m
+[32m+[m
+[32m+[m[32m        # Decoder: upsample and combine with encoder skip connections.[m
+[32m+[m[32m        self.upsamplers = nn.ModuleList()[m
+[32m+[m[32m        self.decoders = nn.ModuleList()[m
+[32m+[m
+[32m+[m[32m        for width in reversed(features):[m
+[32m+[m[32m            self.upsamplers.append([m
+[32m+[m[32m                nn.ConvTranspose2d([m
+[32m+[m[32m                    channels,[m
+[32m+[m[32m                    width,[m
+[32m+[m[32m                    kernel_size=2,[m
+[32m+[m[32m                    stride=2,[m
+[32m+[m[32m                )[m
+[32m+[m[32m            )[m
+[32m+[m
+[32m+[m[32m            # Concatenation doubles the number of channels.[m
+[32m+[m[32m            self.decoders.append(DoubleConv(width * 2, width))[m
+[32m+[m
+[32m+[m[32m            channels = width[m
+[32m+[m
+[32m+[m[32m        # Convert the final feature maps into one FLAIR channel.[m
+[32m+[m[32m        self.output = nn.Conv2d([m
+[32m+[m[32m            features[0],[m
+[32m+[m[32m            out_channels,[m
+[32m+[m[32m            kernel_size=1,[m
+[32m+[m[32m        )[m
+[32m+[m
+[32m+[m[32m        self.activation = activations[output_activation]()[m
+[32m+[m
+[32m+[m[32m    def forward(self, x):[m
+[32m+[m[32m        if x.ndim != 4 or x.shape[1] != self.in_channels:[m
+[32m+[m[32m            raise ValueError([m
+[32m+[m[32m                f"Expected (B, {self.in_channels}, H, W); "[m
+[32m+[m[32m                f"got {tuple(x.shape)}."[m
+[32m+[m[32m            )[m
+[32m+[m
+[32m+[m[32m        if min(x.shape[-2:]) < self.min_size:[m
+[32m+[m[32m            raise ValueError([m
+[32m+[m[32m                f"H and W must each be at least {self.min_size}."[m
+[32m+[m[32m            )[m
+[32m+[m
+[32m+[m[32m        skips = [][m
+[32m+[m
+[32m+[m[32m        # Encoder.[m
+[32m+[m[32m        for encoder in self.encoders:[m
+[32m+[m[32m            x = encoder(x)[m
+[32m+[m[32m            skips.append(x)[m
+[32m+[m[32m            x = self.pool(x)[m
+[32m+[m
+[32m+[m[32m        # Bottleneck.[m
+[32m+[m[32m        x = self.bottleneck(x)[m
+[32m+[m
+[32m+[m[32m        # Decoder.[m
+[32m+[m[32m        for upsample, decoder, skip in zip([m
+[32m+[m[32m            self.upsamplers,[m
+[32m+[m[32m            self.decoders,[m
+[32m+[m[32m            reversed(skips),[m
+[32m+[m[32m        ):[m
+[32m+[m[32m            x = upsample(x)[m
+[32m+[m
+[32m+[m[32m            # Handle spatial sizes that do not divide evenly.[m
+[32m+[m[32m            if x.shape[-2:] != skip.shape[-2:]:[m
+[32m+[m[32m                x = F.interpolate([m
+[32m+[m[32m                    x,[m
+[32m+[m[32m                    size=skip.shape[-2:],[m
+[32m+[m[32m                    mode="bilinear",[m
+[32m+[m[32m                    align_corners=False,[m
+[32m+[m[32m                )[m
+[32m+[m
+[32m+[m[32m            x = torch.cat([skip, x], dim=1)[m
+[32m+[m[32m            x = decoder(x)[m
+[32m+[m
+[32m+[m[32m        return self.activation(self.output(x))[m
+[32m+[m
+[32m+[m
+[32m+[m[32mdef check_model():[m
+[32m+[m[32m    """Check shapes and one gradient update using synthetic data only."""[m
+[32m+[m
+[32m+[m[32m    torch.manual_seed(42)[m
+[32m+[m
+[32m+[m[32m    device = torch.device([m
+[32m+[m[32m        "cuda" if torch.cuda.is_available() else "cpu"[m
+[32m+[m[32m    )[m
+[32m+[m
+[32m+[m[32m    model = UNet2D().to(device)[m
+[32m+[m
+[32m+[m[32m    optimizer = torch.optim.Adam([m
+[32m+[m[32m        model.parameters(),[m
+[32m+[m[32m        lr=1e-4,[m
+[32m+[m[32m    )[m
+[32m+[m
+[32m+[m[32m    # Small artificial batch for 
