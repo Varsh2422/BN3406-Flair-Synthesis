@@ -1,0 +1,8 @@
+{
+  "features": [8, 16, 32, 64],
+  "epochs": 3,
+  "batch_size": 4,
+  "patience": 0,
+  "synthetic_size": 32,
+  "synthetic_counts": [16, 8, 8]
+}

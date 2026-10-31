@@ -1,0 +1,12 @@
+# Merge these lines into the EXISTING project .gitignore.
+.venv/
+__pycache__/
+*.pyc
+runs/
+data/software_fixture/
+*.pt
+*.pth
+# Keep real MRI files and preprocessed arrays out of Git.
+*.nii
+*.nii.gz
+*.npy
