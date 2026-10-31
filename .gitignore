@@ -218,3 +218,32 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# MRI data and processed arrays
+/data/
+/datasets/
+/cache/
+*.nii
+*.nii.gz
+*.nrrd
+*.mha
+*.npy
+*.npz
+
+# Model weights
+/checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Large generated outputs and training logs
+/outputs/
+/runs/
+/logs/
+/wandb/
+
+# Machine-specific settings and credentials
+configs/local.yaml
+.env
+.env.*
+!.env.example

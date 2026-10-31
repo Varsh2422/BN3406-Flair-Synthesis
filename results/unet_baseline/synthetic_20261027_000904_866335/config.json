@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "epochs": 3,
+  "batch_size": 4,
+  "lr": 0.0001,
+  "seed": 42,
+  "data_mode": "synthetic",
+  "image_size": 64,
+  "train_samples": 24,
+  "val_samples": 8,
+  "device": "cpu",
+  "loss": "L1",
+  "checkpoint_metric": "val_l1",
+  "model": {
+    "in_channels": 3,
+    "out_channels": 1,
+    "features": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "output_activation": "identity"
+  }
+}
