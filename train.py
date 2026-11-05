@@ -1,244 +1,182 @@
-"""Train the baseline U-Net using synthetic data to check the pipeline."""
-
+"""Baseline training entry point: synthetic checks or a fixed data manifest."""
 import argparse
 import csv
 import json
+import time
 from datetime import datetime
 from pathlib import Path
 
 import torch
-from torch import nn
-from torch.utils.data import DataLoader, TensorDataset
+from torch.utils.data import DataLoader, Subset
 
+from src.data import PreparedSlices, SyntheticSlices, sha256
+from src.engine import evaluate, train_epoch
 from src.models.unet import UNet2D
+from src.utils import (plot_history, record_environment, restore_rng, rng_state,
+                       save_checkpoint, save_preview, seed_everything, write_json)
 
-
-def make_synthetic_dataset(num_samples, image_size, seed):
-    """Create reproducible input/target pairs with a learnable relationship."""
-    generator = torch.Generator().manual_seed(seed)
-
-    inputs = torch.rand(
-        num_samples, 3, image_size, image_size,
-        generator=generator,
-    )
-
-    # Synthetic target only — this is NOT a simulation of real FLAIR.
-    targets = (
-        0.2 * inputs[:, 0:1]
-        + 0.3 * inputs[:, 1:2]
-        + 0.5 * inputs[:, 2:3]
-    )
-
-    return TensorDataset(inputs, targets)
-
-
-def train_one_epoch(model, loader, optimizer, loss_fn, device):
-    model.train()
-
-    total_loss = 0.0
-    total_samples = 0
-
-    for inputs, targets in loader:
-        inputs = inputs.to(device)
-        targets = targets.to(device)
-
-        optimizer.zero_grad(set_to_none=True)
-
-        predictions = model(inputs)
-        loss = loss_fn(predictions, targets)
-
-        if not torch.isfinite(loss).item():
-            raise RuntimeError("Training loss became NaN or infinity.")
-
-        loss.backward()
-        optimizer.step()
-
-        batch_size = inputs.size(0)
-        total_loss += loss.item() * batch_size
-        total_samples += batch_size
-
-    return total_loss / total_samples
-
-
-@torch.no_grad()
-def validate(model, loader, loss_fn, device):
-    model.eval()
-
-    total_loss = 0.0
-    total_samples = 0
-
-    for inputs, targets in loader:
-        inputs = inputs.to(device)
-        targets = targets.to(device)
-
-        predictions = model(inputs)
-        loss = loss_fn(predictions, targets)
-
-        if not torch.isfinite(loss).item():
-            raise RuntimeError("Validation loss became NaN or infinity.")
-
-        batch_size = inputs.size(0)
-        total_loss += loss.item() * batch_size
-        total_samples += batch_size
-
-    return total_loss / total_samples
+ROOT = Path(__file__).resolve().parent
 
 
 def main():
-    parser = argparse.ArgumentParser()
-
-    parser.add_argument(
-        "--synthetic",
-        action="store_true",
-        help="Run a pipeline check using generated data.",
-    )
-    parser.add_argument("--epochs", type=int, default=3)
-    parser.add_argument("--batch-size", type=int, default=4)
-    parser.add_argument("--lr", type=float, default=1e-4)
-    parser.add_argument("--seed", type=int, default=42)
-
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--synthetic", action="store_true")
+    source.add_argument("--manifest", type=Path)
+    parser.add_argument("--config", type=Path)
+    parser.add_argument("--run-dir", type=Path)
+    parser.add_argument("--epochs", type=int)
+    parser.add_argument("--batch-size", type=int)
+    parser.add_argument("--resume", type=Path)
+    parser.add_argument("--overfit", action="store_true",
+                        help="DEBUG: use up to eight training slices for BOTH train and val")
+    parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     args = parser.parse_args()
-
-    if not args.synthetic:
-        parser.error(
-            "Real MRI loading is not connected yet. Use --synthetic."
-        )
-
-    if args.epochs < 1 or args.batch_size < 1 or args.lr <= 0:
-        parser.error("Epochs, batch size, and learning rate must be positive.")
-
-    torch.manual_seed(args.seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(args.seed)
-
-    device = torch.device(
-        "cuda" if torch.cuda.is_available() else "cpu"
-    )
-
-    # Each run gets its own folder.
-    project_root = Path(__file__).resolve().parent
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-    run_dir = (
-        project_root / "results" / "unet_baseline"
-        / f"synthetic_{timestamp}"
-    )
-    run_dir.mkdir(parents=True, exist_ok=False)
-
-    model_config = {
-        "in_channels": 3,
-        "out_channels": 1,
-        "features": [32, 64, 128, 256],
-        "output_activation": "identity",
-    }
-
-    config = {
-        **vars(args),
-        "data_mode": "synthetic",
-        "image_size": 64,
-        "train_samples": 24,
-        "val_samples": 8,
-        "device": str(device),
-        "loss": "L1",
-        "checkpoint_metric": "val_l1",
-        "model": model_config,
-    }
-
-    with (run_dir / "config.json").open("w", encoding="utf-8") as file:
-        json.dump(config, file, indent=2)
-
-    # Separate generated examples for training and validation.
-    train_dataset = make_synthetic_dataset(
-        config["train_samples"],
-        config["image_size"],
-        seed=args.seed,
-    )
-    val_dataset = make_synthetic_dataset(
-        config["val_samples"],
-        config["image_size"],
-        seed=args.seed + 1,
-    )
-
-    shuffle_generator = torch.Generator().manual_seed(args.seed)
-
-    train_loader = DataLoader(
-        train_dataset,
-        batch_size=args.batch_size,
-        shuffle=True,
-        generator=shuffle_generator,
-        num_workers=0,
-    )
-    val_loader = DataLoader(
-        val_dataset,
-        batch_size=args.batch_size,
-        shuffle=False,
-        num_workers=0,
-    )
-
+    config = json.loads((ROOT / "configs/baseline.json").read_text())
+    if args.config:
+        overrides = json.loads(args.config.read_text())
+        unknown = set(overrides) - set(config)
+        if unknown:
+            parser.error(f"Unknown config keys: {sorted(unknown)}")
+        config.update(overrides)
+    if args.epochs is not None:
+        config["epochs"] = args.epochs
+    if args.batch_size is not None:
+        config["batch_size"] = args.batch_size
+    config["debug_overfit"] = args.overfit
+    if min(config["epochs"], config["batch_size"], config["cpu_threads"]) < 1:
+        parser.error("epochs, batch_size, cpu_threads must be positive")
+    if config["learning_rate"] <= 0 or config["ssim_weight"] < 0 or config["grad_clip"] <= 0:
+        parser.error("Invalid learning rate, SSIM weight, or clipping threshold")
+    if config["input_mode"] not in ("all", "t2_only"):
+        parser.error("input_mode must be all or t2_only")
+    if min(config["synthetic_counts"]) < 1 or config["synthetic_size"] < 16:
+        parser.error("Invalid synthetic fixture dimensions")
+    torch.set_num_threads(config["cpu_threads"])
+    seed_everything(config["seed"])
+    device_name = ("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device
+    if device_name == "cuda" and not torch.cuda.is_available():
+        parser.error("CUDA unavailable. Use CPU for checks or a GPU Colab runtime for training")
+    device = torch.device(device_name)
+    if args.synthetic:
+        datasets = [SyntheticSlices(split, count, config["synthetic_size"], config["seed"])
+                    for split, count in zip(("train", "val"), config["synthetic_counts"])]
+        source_info = {"mode": "synthetic", "data_kind": "synthetic_fixture"}
+    else:
+        datasets = [PreparedSlices(args.manifest, split) for split in ("train", "val")]
+        source_info = {"mode": "prepared", "manifest_path": str(args.manifest.resolve()),
+                       "manifest_sha256": sha256(args.manifest),
+                       "data_kind": datasets[0].manifest["data_kind"]}
+    if args.overfit:
+        datasets[0] = Subset(datasets[0], range(min(8, len(datasets[0]))))
+        datasets[1] = datasets[0]
+        config["augment"], config["patience"] = False, 0
+    generator = torch.Generator().manual_seed(config["seed"])
+    train_loader = DataLoader(datasets[0], batch_size=config["batch_size"], shuffle=True,
+                              generator=generator, num_workers=config["num_workers"],
+                              pin_memory=device.type == "cuda")
+    val_loader = DataLoader(datasets[1], batch_size=config["batch_size"], shuffle=False,
+                            generator=torch.Generator().manual_seed(config["seed"]+17),
+                            num_workers=config["num_workers"], pin_memory=device.type == "cuda")
+    model_config = {"in_channels": 3, "out_channels": 1, "features": config["features"],
+                    "output_activation": "identity"}
     model = UNet2D(**model_config).to(device)
-    loss_fn = nn.L1Loss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
-
-    best_val_loss = float("inf")
-
-    print("SYNTHETIC DATA CHECK — not real MRI training")
-    print(f"Device: {device}")
-    print(f"Training examples: {len(train_dataset)}")
-    print(f"Validation examples: {len(val_dataset)}")
-    print(f"Results folder: {run_dir}", flush=True)
-
-    with (run_dir / "training_log.csv").open(
-        "w", newline="", encoding="utf-8"
-    ) as log_file:
-        writer = csv.writer(log_file)
-        writer.writerow(["epoch", "train_l1", "val_l1", "learning_rate"])
-
-        for epoch in range(1, args.epochs + 1):
-            train_loss = train_one_epoch(
-                model, train_loader, optimizer, loss_fn, device
-            )
-            val_loss = validate(
-                model, val_loader, loss_fn, device
-            )
-
-            improved = val_loss < best_val_loss
+    optimizer = torch.optim.Adam(model.parameters(), lr=config["learning_rate"],
+                                  betas=tuple(config["betas"]), weight_decay=config["weight_decay"])
+    scaler = torch.amp.GradScaler("cuda", enabled=config["amp"] and device.type == "cuda")
+    start, best, bad_epochs = 1, -float("inf"), 0
+    if args.resume:
+        checkpoint = torch.load(args.resume, map_location="cpu", weights_only=True)
+        previous = checkpoint["config"]
+        changed = [key for key in config if key != "epochs" and config[key] != previous[key]]
+        if changed or source_info.get("manifest_sha256") != checkpoint["source"].get("manifest_sha256"):
+            parser.error(f"Resume config/data differs: {changed}. Start a new run for an experiment")
+        if source_info["mode"] != checkpoint["source"]["mode"]:
+            parser.error("Resume data mode differs")
+        run_dir = args.resume.resolve().parent
+        if args.run_dir and args.run_dir.resolve() != run_dir:
+            parser.error("Resume appends to the original run directory; omit --run-dir")
+        if args.resume.resolve() != (run_dir / "last_model.pt").resolve():
+            parser.error("Resume from last_model.pt to keep logs consistent")
+        model.load_state_dict(checkpoint["model_state_dict"])
+        optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+        scaler.load_state_dict(checkpoint["scaler_state_dict"])
+        start, best, bad_epochs = checkpoint["epoch"]+1, checkpoint["best_val_ssim"], checkpoint["bad_epochs"]
+        restore_rng(checkpoint["rng"], generator)
+        with (run_dir / "training_log.csv").open(encoding="utf-8") as file:
+            logged = list(csv.DictReader(file))
+        if not logged or int(logged[-1]["epoch"]) != checkpoint["epoch"]:
+            parser.error("Log/checkpoint epoch mismatch; preserve this run and start a new one")
+        write_json(run_dir / "resume_settings.json", {"config": config, "source": source_info,
+                                                      "device": str(device)})
+    else:
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        prefix = "SYNTHETIC" if source_info["data_kind"] == "synthetic_fixture" else "MRI"
+        if args.overfit:
+            prefix += "_DEBUG_OVERFIT"
+        run_dir = args.run_dir or ROOT / "runs" / f"{prefix}_{timestamp}"
+        run_dir = run_dir.resolve()
+        run_dir.mkdir(parents=True, exist_ok=False)
+        (run_dir / "figures").mkdir()
+        write_json(run_dir / "config.json", {"config": config, "source": source_info,
+                                            "model": model_config})
+        if args.manifest:
+            (run_dir / "manifest.json").write_bytes(args.manifest.read_bytes())
+        record_environment(run_dir, ROOT, device)
+    if start > config["epochs"]:
+        parser.error(f"Already completed epoch {start-1}; increase --epochs to resume")
+    print(f"Mode: {source_info['data_kind']} | debug_overfit={args.overfit} | Device: {device}")
+    print(f"Parameters: {sum(p.numel() for p in model.parameters()):,}")
+    print(f"Train slices: {len(datasets[0])} | Val slices: {len(datasets[1])}")
+    print(f"Run directory: {run_dir}", flush=True)
+    fields = ["epoch", "train_loss", "val_loss", "val_mae", "val_mse", "val_psnr",
+              "val_ssim", "lr", "epoch_seconds"]
+    with (run_dir / "training_log.csv").open("a" if args.resume else "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fields)
+        if not args.resume:
+            writer.writeheader()
+        for epoch in range(start, config["epochs"]+1):
+            beginning = time.perf_counter()
+            train_loss = train_epoch(model, train_loader, optimizer, scaler, device, config)
+            val_loss, metrics = evaluate(model, val_loader, device, config)
+            summary = metrics.summary()
+            score = summary["ssim_brain_windows"]["mean"]
+            row = dict(epoch=epoch, train_loss=train_loss, val_loss=val_loss,
+                       val_mae=summary["mae_brain"]["mean"], val_mse=summary["mse_brain"]["mean"],
+                       val_psnr=summary["psnr_brain"]["mean"], val_ssim=score,
+                       lr=optimizer.param_groups[0]["lr"], epoch_seconds=time.perf_counter()-beginning)
+            improved = score > best
             if improved:
-                best_val_loss = val_loss
-
-            writer.writerow([
-                epoch,
-                train_loss,
-                val_loss,
-                optimizer.param_groups[0]["lr"],
-            ])
-            log_file.flush()
-
-            checkpoint = {
-                "epoch": epoch,
-                "model_state_dict": model.state_dict(),
-                "optimizer_state_dict": optimizer.state_dict(),
-                "train_l1": train_loss,
-                "val_l1": val_loss,
-                "best_val_l1": best_val_loss,
-                "config": config,
-            }
-
-            torch.save(checkpoint, run_dir / "last_model.pt")
-
+                best, bad_epochs = score, 0
+            else:
+                bad_epochs += 1
+            writer.writerow(row)
+            file.flush()
+            checkpoint = {"epoch": epoch, "model_config": model_config, "config": config,
+                          "source": source_info, "best_val_ssim": best, "bad_epochs": bad_epochs,
+                          "model_state_dict": model.state_dict(), "optimizer_state_dict": optimizer.state_dict(),
+                          "scaler_state_dict": scaler.state_dict(), "rng": rng_state(generator)}
+            save_checkpoint(run_dir / "last_model.pt", checkpoint)
             if improved:
-                torch.save(checkpoint, run_dir / "best_model.pt")
-
-            message = (
-                f"Epoch {epoch:02d}/{args.epochs:02d} | "
-                f"Train L1: {train_loss:.6f} | "
-                f"Val L1: {val_loss:.6f}"
-            )
-            if improved:
-                message += " | Saved best model"
-
-            print(message, flush=True)
-
-    print(f"\nFinished. Best validation L1: {best_val_loss:.6f}")
-    print(f"Saved files: {run_dir}")
+                save_checkpoint(run_dir / "best_model.pt", checkpoint)
+                write_json(run_dir / "best_validation.json", {"epoch": epoch, "metrics": summary})
+                try:
+                    save_preview(
+                        run_dir / "figures" / f"best_validation_epoch_{epoch:03d}.png",
+                        model, datasets[1], device, config["input_mode"]
+                    )
+                except OSError as exc:
+                    import matplotlib.pyplot as plt
+                    plt.close("all")
+                    print(f"Preview save failed; training continues: {exc}", flush=True)
+            print(f"Epoch {epoch:03d} | train={train_loss:.5f} | val={val_loss:.5f} | "
+                  f"SSIM={score:.5f} | seconds={row['epoch_seconds']:.1f}" +
+                  (" | best saved" if improved else ""), flush=True)
+            if config["patience"] and bad_epochs >= config["patience"]:
+                print("Early stopping: validation SSIM did not improve.")
+                break
+    plot_history(run_dir)
+    print(f"Done. Best validation SSIM: {best:.5f}. Synthetic/debug scores are NOT MRI results.")
 
 
 if __name__ == "__main__":

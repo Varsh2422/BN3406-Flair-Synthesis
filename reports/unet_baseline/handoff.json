@@ -1,0 +1,74 @@
+{
+  "run_name": "unet30_baseline_20261104_133128_544416",
+  "run_folder": "/content/drive/MyDrive/BN3406 Baseline training and handoff/runs/unet30_baseline_20261104_133128_544416",
+  "completed_epoch": 30,
+  "selected_epoch": 30,
+  "model_config": {
+    "in_channels": 3,
+    "out_channels": 1,
+    "features": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "output_activation": "identity"
+  },
+  "training_config": {
+    "seed": 42,
+    "features": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "epochs": 30,
+    "batch_size": 8,
+    "learning_rate": 0.0001,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "weight_decay": 0.0,
+    "patience": 6,
+    "augment": false,
+    "amp": false,
+    "num_workers": 0,
+    "cpu_threads": 4,
+    "grad_clip": 5.0,
+    "input_mode": "all",
+    "ssim_weight": 0.0,
+    "synthetic_size": 64,
+    "synthetic_counts": [
+      24,
+      8,
+      8
+    ]
+  },
+  "best_checkpoint": "/content/drive/MyDrive/BN3406 Baseline training and handoff/runs/unet30_baseline_20261104_133128_544416/best_model.pt",
+  "last_checkpoint": "/content/drive/MyDrive/BN3406 Baseline training and handoff/runs/unet30_baseline_20261104_133128_544416/last_model.pt",
+  "manifest_sha256": "9e0a2679c633c6528830050d1e5aefcbb13c3090accfb3b99909306493dda983",
+  "best_checkpoint_sha256": "c767f6034c209e12bfa28b183e1f2fa2105762ee70569f9aaed3287498a9ac1e",
+  "input_order": [
+    "t1n",
+    "t1c",
+    "t2w"
+  ],
+  "input_shape": [
+    "B",
+    3,
+    192,
+    192
+  ],
+  "output_shape": [
+    "B",
+    1,
+    192,
+    192
+  ],
+  "intensity_range": [
+    0,
+    1
+  ],
+  "slices_per_case": 30
+}

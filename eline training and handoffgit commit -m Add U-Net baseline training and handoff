@@ -1,0 +1,28 @@
+ .gitignore                                         |     17 [32m+[m[31m-[m
+ BN3406 Project Preprocessing and Slicing.ipynb     |   1077 [32m+[m
+ crop_retention_results.csv                         |   1252 [32m+[m
+ slice_manifest.json                                | 162538 [32m++++++++++++++++++[m
+ slice_selection_summary.csv                        |   1252 [32m+[m
+ splits (1).json                                    |   1265 [32m+[m
+ train.py                                           |     10 [32m+[m[31m-[m
+ .../README_TRAINING_HANDOFF.md                     |     52 [32m+[m
+ .../configs/baseline.json                          |     31 [32m+[m
+ unet_training_code_20261105_103640/load_unet.py    |     40 [32m+[m
+ .../reports/unet_baseline/best_validation.json     |     26 [32m+[m
+ .../unet_baseline/best_validation_epoch_030.png    |    Bin [31m0[m -> [32m77304[m bytes
+ .../reports/unet_baseline/config.json              |     51 [32m+[m
+ .../reports/unet_baseline/environment.json         |     11 [32m+[m
+ .../reports/unet_baseline/handoff.json             |     74 [32m+[m
+ .../reports/unet_baseline/learning_curves.png      |    Bin [31m0[m -> [32m77159[m bytes
+ .../reports/unet_baseline/resume_settings.json     |     41 [32m+[m
+ .../reports/unet_baseline/training_log.csv         |     31 [32m+[m
+ .../requirements-baseline.txt                      |      7 [32m+[m
+ unet_training_code_20261105_103640/src/__init__.py |      1 [32m+[m
+ unet_training_code_20261105_103640/src/data.py     |    190 [32m+[m
+ unet_training_code_20261105_103640/src/engine.py   |     61 [32m+[m
+ unet_training_code_20261105_103640/src/metrics.py  |    103 [32m+[m
+ .../src/models/__init__.py                         |      1 [32m+[m
+ .../src/models/unet.py                             |     79 [32m+[m
+ unet_training_code_20261105_103640/src/utils.py    |    132 [32m+[m
+ unet_training_code_20261105_103640/train.py        |    183 [32m+[m
+ 27 files changed, 168523 insertions(+), 2 deletions(-)

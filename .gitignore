@@ -247,3 +247,14 @@ configs/local.yaml
 .env
 .env.*
 !.env.example
+
+# Additional local environments, data, archives, and synthetic runs
+.venv/
+*.pyc
+results/unet_baseline/
+.ipynb_checkpoints/
+data/
+preprocessed/
+runs/
+*.tar.gz
+*.zip
