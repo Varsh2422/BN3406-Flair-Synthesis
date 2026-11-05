@@ -1,10 +1,18 @@
 {
   "seed": 42,
-  "features": [32, 64, 128, 256],
+  "features": [
+    32,
+    64,
+    128,
+    256
+  ],
   "epochs": 30,
   "batch_size": 8,
   "learning_rate": 0.0001,
-  "betas": [0.9, 0.999],
+  "betas": [
+    0.9,
+    0.999
+  ],
   "weight_decay": 0.0,
   "patience": 6,
   "augment": false,
@@ -15,5 +23,9 @@
   "input_mode": "all",
   "ssim_weight": 0.0,
   "synthetic_size": 64,
-  "synthetic_counts": [24, 8, 8]
+  "synthetic_counts": [
+    24,
+    8,
+    8
+  ]
 }

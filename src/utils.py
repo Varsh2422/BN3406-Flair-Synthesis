@@ -78,7 +78,9 @@ def record_environment(run_dir, project_root, device):
     shutil.copytree(project_root / "src", snapshot / "src",
                     ignore=shutil.ignore_patterns("__pycache__"))
     for filename in ("train.py", "infer.py"):
-        shutil.copy2(project_root / filename, snapshot / filename)
+        source_file = project_root / filename
+        if source_file.is_file():
+            shutil.copy2(source_file, snapshot / filename)
 
 
 def save_preview(path, model, dataset, device, input_mode):

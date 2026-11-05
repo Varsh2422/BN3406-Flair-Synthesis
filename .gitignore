@@ -259,3 +259,18 @@ __pycache__/
 
 # Synthetic training runs
 results/unet_baseline/
+
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+data/
+preprocessed/
+runs/
+*.pt
+*.pth
+*.npy
+*.npz
+*.nii
+*.nii.gz
+*.tar.gz
+*.zip

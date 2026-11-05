@@ -160,7 +160,15 @@ def main():
             if improved:
                 save_checkpoint(run_dir / "best_model.pt", checkpoint)
                 write_json(run_dir / "best_validation.json", {"epoch": epoch, "metrics": summary})
-                save_preview(run_dir / "figures" / "best_validation.png", model, datasets[1], device, config["input_mode"])
+                try:
+                    save_preview(
+                        run_dir / "figures" / f"best_validation_epoch_{epoch:03d}.png",
+                        model, datasets[1], device, config["input_mode"]
+                    )
+                except OSError as exc:
+                    import matplotlib.pyplot as plt
+                    plt.close("all")
+                    print(f"Preview save failed; training continues: {exc}", flush=True)
             print(f"Epoch {epoch:03d} | train={train_loss:.5f} | val={val_loss:.5f} | "
                   f"SSIM={score:.5f} | seconds={row['epoch_seconds']:.1f}" +
                   (" | best saved" if improved else ""), flush=True)
