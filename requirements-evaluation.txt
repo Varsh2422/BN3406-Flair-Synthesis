@@ -1,0 +1,3 @@
+-r requirements-baseline.txt
+# Required only for raw NIfTI alignment checks and segmentation preparation.
+nibabel>=5,<6

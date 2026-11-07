@@ -1,0 +1,16 @@
+{
+  "verified_cases": 184,
+  "max_absolute_prepared_difference": 1.764066537290887e-07,
+  "observed_labels": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "all_input_union_masks_matched": true,
+  "script_sha256": "5931c85bdcfa47a7428fbd9ecc4b4d2e2accfa1cf3881692c8c3979bf163677e",
+  "annotation_sha256": "73fe1e90375f96b638ed748d1e8807f773694f861959ecad76f44ab8333e73ab",
+  "source": "https://www.synapse.org/Synapse%3Asyn51156910/discussion/threadId%3D10189",
+  "nibabel_version": "5.4.2",
+  "numpy_version": "2.5.4"
+}

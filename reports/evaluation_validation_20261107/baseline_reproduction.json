@@ -1,0 +1,36 @@
+{
+  "patients": 169,
+  "comparison": [
+    {
+      "metric": "mae_brain",
+      "recorded_mean": 0.09400364682791125,
+      "reproduced_mean": 0.09400364082028936,
+      "difference": -6.007621886072734e-09
+    },
+    {
+      "metric": "mse_brain",
+      "recorded_mean": 0.015254429342390269,
+      "reproduced_mean": 0.01525442721571759,
+      "difference": -2.126672678237629e-09
+    },
+    {
+      "metric": "psnr_brain",
+      "recorded_mean": 18.709748704094388,
+      "reproduced_mean": 18.70974938454051,
+      "difference": 6.804461207821078e-07
+    },
+    {
+      "metric": "ssim_brain_windows",
+      "recorded_mean": 0.6243843961422563,
+      "reproduced_mean": 0.6243860550404374,
+      "difference": 1.6588981811560544e-06
+    },
+    {
+      "metric": "out_of_range_fraction",
+      "recorded_mean": 0.0011520883129316364,
+      "reproduced_mean": 0.0011520560508391355,
+      "difference": -3.226209250098422e-08
+    }
+  ],
+  "note": "Absolute mean differences below 1e-5. CPU evaluation versus recorded Tesla T4 training validation."
+}

@@ -1,0 +1,20 @@
+{
+  "command": ".venv/Scripts/python.exe -m unittest discover -s tests -v",
+  "tests_run": 20,
+  "passed": 19,
+  "skipped": 1,
+  "failed": 0,
+  "skip_reason": "Optional scikit-image reference unavailable; independent NumPy SSIM check passed",
+  "real_data_checks": {
+    "validation_cases": 184,
+    "patients": 169,
+    "slices": 5520,
+    "baseline_reproduction_absolute_mean_tolerance": 1e-05,
+    "array_shapes_ranges_and_finite_values": "passed",
+    "raw_source_alignment_and_brain_mask_provenance": "passed"
+  },
+  "post_export_correction": {
+    "evaluation_tests_passed": 8,
+    "all_non_roi_patient_columns_equal_original_csv": true
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "concurrent_workloads": "Source-array auditing, raw MRI alignment verification and software tests ran during portions of this CPU evaluation. Timing is observed model-only wall time, not an isolated hardware benchmark.",
+  "comparison": "No cross-model speed comparison is claimed."
+}

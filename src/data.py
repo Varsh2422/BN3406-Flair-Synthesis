@@ -12,11 +12,17 @@ from torch.utils.data import Dataset
 
 
 def sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    digest = hashlib.sha256()
+    with Path(path).open('rb') as file:
+        for block in iter(lambda: file.read(1024*1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
 
 
-def read_manifest(path):
+def read_manifest(path, required_splits=None, data_root=None):
     path = Path(path).resolve()
+    root = Path(data_root).resolve() if data_root else path.parent
+    required_splits = set(required_splits or ("train", "val", "test"))
     manifest = json.loads(path.read_text(encoding="utf-8"))
     if manifest.get("version") != 1:
         raise ValueError("Expected manifest version 1")
@@ -47,13 +53,13 @@ def read_manifest(path):
             if len(set(record["original_z"])) != record["num_slices"]:
                 raise ValueError("original_z contains duplicate slice indices")
             for key in ("x", "y", "brain_mask"):
-                full_path = (path.parent / record[key]).resolve()
-                if not full_path.is_file():
+                full_path = (root / record[key]).resolve()
+                if split in required_splits and not full_path.is_file():
                     raise FileNotFoundError(full_path)
                 if full_path in paths:
                     raise ValueError("A preprocessed array is reused by different records")
                 paths.add(full_path)
-            if "seg" in record and not (path.parent / record["seg"]).is_file():
+            if split in required_splits and "seg" in record and not (root / record["seg"]).is_file():
                 raise FileNotFoundError(record["seg"])
     for first, second in (("train", "val"), ("train", "test"), ("val", "test")):
         overlap = patient_sets[first] & patient_sets[second]
@@ -91,9 +97,10 @@ class PreparedSlices(Dataset):
     Cached arrays are private. Returned tensors always own copies, so their
     contents remain valid after mappings are closed or evicted.
     """
-    def __init__(self, manifest_path, split):
+    def __init__(self, manifest_path, split, *, data_root=None, selected_split_only=False):
         self.path = Path(manifest_path).resolve()
-        self.manifest = read_manifest(self.path)
+        self.root = Path(data_root).resolve() if data_root else self.path.parent
+        self.manifest = read_manifest(self.path, [split] if selected_split_only else None, self.root)
         self.records = self.manifest["splits"][split]
         self.ends, total = [], 0
         for record in self.records:
@@ -138,7 +145,7 @@ class PreparedSlices(Dataset):
             try:
                 for key in ("x", "y", "brain_mask", "seg"):
                     if key in record:
-                        arrays[key] = np.load(self.path.parent / record[key], mmap_mode="r", allow_pickle=False)
+                        arrays[key] = np.load(self.root / record[key], mmap_mode="r", allow_pickle=False)
                 s = record["num_slices"]
                 if arrays["x"].ndim != 4 or arrays["x"].shape[:2] != (s, 3):
                     raise ValueError("x must have shape (S,3,H,W)")
@@ -170,6 +177,10 @@ class PreparedSlices(Dataset):
         mask = tensors["brain_mask"]
         if not torch.all((mask == 0) | (mask == 1)) or mask.sum() == 0:
             raise ValueError("brain_mask must be binary and nonempty")
+        if "seg" in arrays:
+            labels = arrays["seg"][z]
+            if not np.isfinite(labels).all() or (labels < 0).any() or not np.equal(labels, np.floor(labels)).all():
+                raise ValueError("Segmentation labels must be finite nonnegative integers")
         tensors["seg"] = (torch.from_numpy(np.array(arrays["seg"][z], dtype=np.int64, copy=True))
                           if "seg" in arrays else torch.full_like(mask, -1, dtype=torch.int64))
         tensors.update(patient_id=record["patient_id"], case_id=record["case_id"],

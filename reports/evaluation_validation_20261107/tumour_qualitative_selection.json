@@ -1,0 +1,41 @@
+[
+  {
+    "rank": "good",
+    "patient_id": "BraTS-GLI-01337",
+    "case_id": "BraTS-GLI-01337-000",
+    "original_z": 68,
+    "tumour_pixels": 1911,
+    "crop": [
+      87,
+      155,
+      117,
+      190
+    ]
+  },
+  {
+    "rank": "typical",
+    "patient_id": "BraTS-GLI-00338",
+    "case_id": "BraTS-GLI-00338-000",
+    "original_z": 61,
+    "tumour_pixels": 2717,
+    "crop": [
+      97,
+      164,
+      84,
+      185
+    ]
+  },
+  {
+    "rank": "poor",
+    "patient_id": "BraTS-GLI-00999",
+    "case_id": "BraTS-GLI-00999-000",
+    "original_z": 92,
+    "tumour_pixels": 3462,
+    "crop": [
+      36,
+      122,
+      30,
+      129
+    ]
+  }
+]

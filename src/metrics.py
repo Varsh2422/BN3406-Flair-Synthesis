@@ -101,3 +101,118 @@ class PatientMetrics:
                 "std": float(values.std(ddof=1)) if len(values) > 1 else 0.0,
             }
         return result
+
+
+def full_image_ssim_map(prediction, target):
+    """Same moments as baseline SSIM, with replicated edge padding (one value/pixel).
+
+    This is an evaluation-only definition. Baseline valid-window SSIM is unchanged.
+    """
+    p = F.pad(prediction.float(), (5, 5, 5, 5), mode="replicate")
+    t = F.pad(target.float(), (5, 5, 5, 5), mode="replicate")
+    return ssim_maps(p, t, torch.ones_like(p))[0]
+
+
+EVALUATION_METRICS = ("mae_full", "mse_full", "psnr_full", "ssim_full", "mae_brain",
+                      "mse_brain", "psnr_brain", "ssim_brain_windows",
+                      "mae_whole_tumour", "mae_ed", "out_of_range_fraction")
+
+
+class EvaluationMetrics:
+    """Patient-pooled evaluation; missing annotations never become zero error.
+
+    A partially annotated patient has ROI values over annotated slices only,
+    with explicit coverage counts/status. Comparisons require matching coverage.
+    """
+    def __init__(self, whole_tumour_labels=(), ed_labels=()):
+        self.whole = tuple(whole_tumour_labels)
+        self.ed = tuple(ed_labels)
+        if bool(self.whole) != bool(self.ed) or not set(self.ed) <= set(self.whole):
+            raise ValueError("ED labels must be a nonempty subset of whole-tumour labels")
+        self.totals = defaultdict(lambda: defaultdict(float))
+
+    @torch.no_grad()
+    def update(self, prediction, target, mask, patient_ids, seg=None):
+        p, t, m = prediction.float(), target.float(), mask.float()
+        if p.shape != t.shape or m.shape != t.shape or t.ndim != 4 or t.shape[1] != 1:
+            raise ValueError("Prediction, reference and mask must align as (B,1,H,W)")
+        if len(patient_ids) != len(p) or min(p.shape[-2:]) < 11:
+            raise ValueError("Patient IDs must match batch; SSIM needs at least 11x11")
+        if not all(torch.isfinite(a).all() for a in (p, t, m)):
+            raise ValueError("Non-finite inputs")
+        if (t < 0).any() or (t > 1).any() or not ((m == 0) | (m == 1)).all():
+            raise ValueError("Target must be [0,1] and brain mask binary")
+        if seg is None:
+            seg = torch.full_like(t, -1)
+        if seg.shape != t.shape or not torch.isfinite(seg).all() or not (seg == seg.round()).all():
+            raise ValueError("Segmentation must contain aligned integer labels")
+        if (seg < -1).any():
+            raise ValueError("Only -1 is allowed as missing annotation sentinel")
+        values, valid = ssim_maps(p, t, m)
+        full = full_image_ssim_map(p, t)
+        diff = (p-t).double()
+        for i, patient in enumerate(patient_ids):
+            row = self.totals[str(patient)]
+            row['slices'] += 1
+            row['full_pixels'] += t[i].numel()
+            row['full_ae'] += diff[i].abs().sum().item()
+            row['full_se'] += diff[i].square().sum().item()
+            row['full_ss'] += full[i].double().sum().item()
+            row['brain_pixels'] += m[i].sum().item()
+            row['brain_ae'] += (diff[i].abs()*m[i]).sum().item()
+            row['brain_se'] += (diff[i].square()*m[i]).sum().item()
+            row['ssim_windows'] += valid[i].sum().item()
+            row['brain_ss'] += (values[i].double()*valid[i]).sum().item()
+            row['outside'] += (((p[i]<0)|(p[i]>1))*m[i]).sum().item()
+            missing = seg[i] == -1
+            if missing.any() and not missing.all():
+                raise ValueError("Annotation must be present or missing for the entire slice")
+            annotated = not missing.all().item()
+            row['annotated_slices'] += int(annotated)
+            if annotated and self.whole:
+                for region, labels in [('whole_tumour', self.whole), ('ed', self.ed)]:
+                    roi = torch.zeros_like(seg[i], dtype=torch.bool)
+                    for label in labels:
+                        roi |= seg[i] == label
+                    row[region+'_pixels'] += roi.sum().item()
+                    row[region+'_ae'] += diff[i].abs()[roi].sum().item()
+
+    def rows(self):
+        result = []
+        for patient, s in sorted(self.totals.items()):
+            r = {'patient_id': patient, 'slices': int(s['slices'])}
+            for region in ('full', 'brain'):
+                n = s[region+'_pixels']
+                mse = s[region+'_se']/n if n else None
+                r.update({f'mae_{region}': s[region+'_ae']/n if n else None,
+                          f'mse_{region}': mse,
+                          f'psnr_{region}': -10*math.log10(max(mse, 1e-12)) if n else None,
+                          region+'_pixels': int(n)})
+            r['ssim_full'] = s['full_ss']/s['full_pixels']
+            r['full_ssim_windows'] = int(s['full_pixels'])
+            r['ssim_brain_windows'] = s['brain_ss']/s['ssim_windows'] if s['ssim_windows'] else None
+            r['ssim_windows'] = int(s['ssim_windows'])
+            r['out_of_range_fraction'] = s['outside']/s['brain_pixels'] if s['brain_pixels'] else None
+            r['annotated_slices'] = int(s['annotated_slices'])
+            r['missing_annotation_slices'] = int(s['slices']-s['annotated_slices'])
+            for region in ('whole_tumour', 'ed'):
+                n = s[region+'_pixels']
+                r[region+'_pixels'] = int(n) if self.whole else None
+                r['mae_'+region] = s[region+'_ae']/n if n else None
+                r[region+'_status'] = ('unverified_labels' if not self.whole else
+                    'missing_annotation' if not s['annotated_slices'] else
+                    'partial_annotation' if s['annotated_slices'] < s['slices'] else
+                    'present' if n else 'absent')
+            result.append(r)
+        return result
+
+
+def evaluation_summary(rows):
+    """Equal patient weights; sample SD is unavailable for fewer than two patients."""
+    result = []
+    for name in EVALUATION_METRICS:
+        values = [r[name] for r in rows if r[name] is not None]
+        result.append({'metric': name, 'mean': float(np.mean(values)) if values else None,
+                       'sample_sd': float(np.std(values, ddof=1)) if len(values)>1 else None,
+                       'eligible_patients': len(values), 'total_patients': len(rows)})
+    return result

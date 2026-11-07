@@ -1,0 +1,26 @@
+[
+  {
+    "rank": "good",
+    "patient_id": "BraTS-GLI-01337",
+    "case_id": "BraTS-GLI-01337-000",
+    "original_z": 73,
+    "brain_mae": 0.050323661546305506,
+    "selection": "middle evaluated slice; no verified tumour available"
+  },
+  {
+    "rank": "typical",
+    "patient_id": "BraTS-GLI-00338",
+    "case_id": "BraTS-GLI-00338-000",
+    "original_z": 74,
+    "brain_mae": 0.08735000937176256,
+    "selection": "middle evaluated slice; no verified tumour available"
+  },
+  {
+    "rank": "poor",
+    "patient_id": "BraTS-GLI-00999",
+    "case_id": "BraTS-GLI-00999-000",
+    "original_z": 70,
+    "brain_mae": 0.18741210326289354,
+    "selection": "middle evaluated slice; no verified tumour available"
+  }
+]

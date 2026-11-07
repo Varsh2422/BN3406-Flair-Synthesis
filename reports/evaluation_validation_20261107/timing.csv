@@ -1,0 +1,2 @@
+model,model_seconds,slices,patients,seconds_per_slice,seconds_per_patient,batch_size,device,precision,warmup_batches
+unet,906.7695468005841,5520,169,0.16426984543488843,5.365500276926533,8,cpu,float32,3

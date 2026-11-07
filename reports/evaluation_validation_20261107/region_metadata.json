@@ -1,0 +1,54 @@
+{
+  "base_run": "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\outputs\\validation_full_20261107",
+  "base_metadata_sha256": "368b5ae849c507b002f1c6fda029ec5e3c8b02fb924184acee915ed58c894bb4",
+  "annotation_sha256": "73fe1e90375f96b638ed748d1e8807f773694f861959ecad76f44ab8333e73ab",
+  "annotation_path": "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\outputs\\annotations_val_20261107\\annotations.json",
+  "checkpoint_sha256": "c767f6034c209e12bfa28b183e1f2fa2105762ee70569f9aaed3287498a9ac1e",
+  "labels": {
+    "allowed": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "whole_tumour": [
+      1,
+      2,
+      3
+    ],
+    "ed": [
+      2
+    ],
+    "source": "https://www.synapse.org/Synapse%3Asyn51156910/discussion/threadId%3D10189"
+  },
+  "source_sha256": {
+    "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\evaluate_regions.py": "740c9b256d69370482bf10e95141f686fbea162ababc787b4037df371488d39d",
+    "src\\data.py": "60ec6629c5da4d149aaa633c15dd927e51f7c49e9f51331beee6cae19cf3fa4a",
+    "src\\engine.py": "144e47ba06abd54126765d6c1ae123053202202ed45ec9a20e6ccaa1b3b64be8",
+    "src\\evaluation.py": "2a0ebc0dff0df6607a9cf200d0cbc6daceaf188b8e211d84d45e36d437ffbd8e",
+    "src\\metrics.py": "5bd53203e5d3c1ef085475dd08b32a65346c2fcab3751c8b3328494a1336dd06",
+    "src\\utils.py": "2d872afd5f0fb663000ab79849b8b4d81bc4a0e8cfe74766bf3c3e8eab8fc976",
+    "src\\__init__.py": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "src\\models\\unet.py": "fe1406b4ab9244a584131fa3ebc5494f45dadbfff3459e809d02a7ad06bb458f",
+    "src\\models\\__init__.py": "04e49219aa96044a58b5898d8d282a858d7122e48472b8ca3771626f75f18185"
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "device": "cpu",
+    "gpu": null,
+    "torch": "2.11.0+cpu",
+    "numpy": "2.5.4",
+    "cpu_threads": 4,
+    "precision": "float32"
+  },
+  "evaluated_region_slices": 2703,
+  "all_retained_slices": 5520,
+  "additional_model_seconds": 418.0003890002263,
+  "batch_size": 8,
+  "scope": "ROI-only second pass. Slices with zero whole-tumour pixels contribute zero eligible pixels and need no prediction. Full/brain scores remain those from base run.",
+  "export_correction": {
+    "reason": "Foreground SSIM was mistakenly cast to integer by a count-column suffix rule. Restored all non-ROI columns exactly from the unchanged baseline patient CSV; ROI predictions and scores unchanged.",
+    "corrected_script_sha256": "a86655e64ef9bb55b36d9f976ac62f5c0af514f96c4577a5c75307419ab94f2c"
+  }
+}
