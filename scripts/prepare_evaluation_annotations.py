@@ -1,4 +1,4 @@
-"""Verify raw/prepared identity, then crop validation segmentations without interpolation."""
+"""Verify raw/prepared identity, then crop evaluation segmentations without interpolation."""
 import argparse
 import json
 from pathlib import Path
@@ -20,13 +20,17 @@ def main():
     parser.add_argument('--data-root',required=True,type=Path)
     parser.add_argument('--raw-root',required=True,type=Path)
     parser.add_argument('--output',required=True,type=Path)
+    parser.add_argument('--split', choices=['val','test'], default='val')
+    parser.add_argument('--confirm-frozen-test', action='store_true')
     args=parser.parse_args()
+    if args.split == 'test' and not args.confirm_frozen_test:
+        parser.error('Test preparation requires --confirm-frozen-test after checkpoint selection')
     manifest=json.loads(args.manifest.read_text())
     args.output.mkdir(parents=True,exist_ok=False)
     sidecar={'manifest_sha256':sha256(args.manifest),
         'labels':{'allowed':[0,1,2,3],'whole_tumour':[1,2,3],'ed':[2],'source':SOURCE},'records':{}}
     audit=[]
-    for record in manifest['splits']['val']:
+    for record in manifest['splits'][args.split]:
         case=record['case_id']; z=record['original_z']
         arrays={k:np.load(args.data_root/record[k],mmap_mode='r',allow_pickle=False) for k in ('x','y','brain_mask')}
         brain,affine,shape=None,None,None
@@ -68,7 +72,7 @@ def main():
             raise ValueError(f'Input-derived brain mask mismatch: {case}')
         for array in arrays.values(): array._mmap.close()
         audit.append(report)
-        if len(audit)%10==0: print(f'Verified {len(audit)}/{len(manifest["splits"]["val"])} cases',flush=True)
+        if len(audit)%10==0: print(f'Verified {len(audit)}/{len(manifest["splits"][args.split])} cases',flush=True)
     # Publish usable sidecar only after every case passes.
     write_json(args.output/'source_alignment_audit.json',audit)
     write_json(args.output/'annotations.json',sidecar)

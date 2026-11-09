@@ -1,0 +1,16 @@
+[
+  {
+    "name": "unet",
+    "kind": "unet",
+    "checkpoint": "REPLACE_WITH_CHECKPOINT_PATH/best_model.pt",
+    "sha256": "c767f6034c209e12bfa28b183e1f2fa2105762ee70569f9aaed3287498a9ac1e",
+    "frozen": false
+  },
+  {
+    "name": "pix2pix",
+    "kind": "adapter",
+    "checkpoint": "REPLACE_WITH_CHECKPOINT_PATH/generator.pt",
+    "loader": "REPLACE_WITH_OWNER_MODULE:load_generator",
+    "frozen": false
+  }
+]

@@ -161,4 +161,44 @@ pix2pix/ablation generators: `module:function(checkpoint_path, device)` returns
 `debug_overfit=false`, modality order, intensity range and input mode. The callable
 model must map normalized (B,3,H,W) inputs to raw (B,1,H,W) predictions on the agreed
 scale. This scaffolding is not a tested pix2pix implementation. No pix2pix artifacts
-have yet been supplied and no multi-model results are claimed.
+have yet been supplied and no multi-model MRI results are claimed.
+
+## Matched model runner (8 November 2026)
+
+`evaluate_models.py` now runs U-Net checkpoints and explicit owner adapters through
+the same `evaluate.py` implementation. Copy `configs/evaluation_models.example.json`
+to a local file and replace the placeholders. Checkpoint/report paths resolve relative
+to that JSON file. Adapter modules must be importable from the repository/environment.
+Do not guess an architecture or load a discriminator as the generator.
+
+```powershell
+.\.venv\Scripts\python.exe evaluate_models.py --models local_models.json --baseline unet --manifest "$run\manifest.json" --data-root 'C:\Users\yeobe\Downloads\prepared_30' --annotations outputs/annotations_val_20261107/annotations.json --output outputs/matched_validation --device cpu --batch-size 8 --cpu-threads 4
+```
+
+The runner checks all checkpoints before starting inference, fixes their hashes,
+and runs serially with identical cohort, annotation and hardware/settings checks.
+It exports combined patient/summary tables, paired patient differences and improvement
+counts/proportions, timing and prediction indices. Each model keeps its own complete
+run metadata and training-time records. Prediction arrays are not saved by default.
+The joint figures use the baseline's good/typical/poor patient ranking and exact
+same case and slice for every model, with tumour close-ups when masks are available.
+Display/error limits are 0–1. Raw predictions supply the metrics.
+
+Differences are model minus baseline. Negative MAE/MSE and positive PSNR/SSIM
+indicate improvement. Ties do not count as improvement. Missing regions remain N/A.
+The fixture comparison test uses two identical synthetic generators to verify zero
+paired differences. It is software verification, not evidence of MRI performance.
+
+### Final test procedure
+
+First obtain team confirmation of the final checkpoint identities. Set `frozen`
+to true and supply the SHA-256 for **every** model in the specification. Only then:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/prepare_evaluation_annotations.py --manifest "$run\manifest.json" --data-root 'C:\Users\yeobe\Downloads\prepared_30' --raw-root 'C:\Users\yeobe\Downloads\BraTS2023\BraTS2023' --split test --confirm-frozen-test --output outputs/annotations_test
+.\.venv\Scripts\python.exe evaluate_models.py --models frozen_models.json --baseline unet --manifest "$run\manifest.json" --data-root 'C:\Users\yeobe\Downloads\prepared_30' --annotations outputs/annotations_test/annotations.json --split test --confirm-frozen-test --output outputs/matched_test --device cpu --batch-size 8 --cpu-threads 4
+```
+
+The explicit flags record the operator's confirmation; they cannot independently
+establish that the team froze its models. Do not run test preparation/inference
+while checkpoints are still being selected. Do not tune from the test outputs.

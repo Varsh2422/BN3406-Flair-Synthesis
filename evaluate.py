@@ -17,9 +17,11 @@ from src.metrics import EvaluationMetrics, PatientMetrics, evaluation_summary
 from src.utils import write_json
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--checkpoint', required=True, type=Path)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--checkpoint', type=Path)
+    source.add_argument('--model-spec', type=Path, help='JSON owner adapter or U-Net specification')
     parser.add_argument('--manifest', required=True, type=Path)
     parser.add_argument('--data-root', type=Path)
     parser.add_argument('--annotations', type=Path)
@@ -31,7 +33,7 @@ def main():
     parser.add_argument('--cpu-threads', type=int, default=4)
     parser.add_argument('--device', choices=['cpu', 'cuda', 'auto'], default='auto')
     parser.add_argument('--save-predictions', action='store_true')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.split == 'test' and (not args.confirm_frozen_test or args.max_patients):
         parser.error('Test requires --confirm-frozen-test and no pilot subset')
     if min(args.batch_size, args.cpu_threads, args.max_patients or 1) < 1:
@@ -41,7 +43,7 @@ def main():
     torch.backends.cudnn.benchmark = False
     torch.backends.cudnn.deterministic = True
     device = torch.device(('cuda' if torch.cuda.is_available() else 'cpu') if args.device=='auto' else args.device)
-    spec = {'name': 'unet', 'checkpoint': str(args.checkpoint.resolve())}
+    spec = json.loads(args.model_spec.read_text()) if args.model_spec else {'name': 'unet', 'checkpoint': str(args.checkpoint.resolve())}
     manifest_hash = sha256(args.manifest)
     with EvaluationSlices(args.manifest, args.split, args.data_root, args.annotations) as dataset:
         model, input_mode, metadata = load_generator(spec, manifest_hash, dataset.manifest['data_kind'], device)
@@ -88,19 +90,19 @@ def main():
                     if args.save_predictions:
                         (args.output/'predictions').mkdir(exist_ok=True)
                         np.save(args.output/name, pred[i].cpu().numpy())
-                    prediction_index.append({'model': 'unet', 'patient_id': batch['patient_id'][i],
+                    prediction_index.append({'model': spec['name'], 'patient_id': batch['patient_id'][i],
                         'case_id': case, 'slice_index': int(batch['slice_index'][i]),
                         'original_z': int(batch['original_z'][i]), 'path': name if args.save_predictions else None})
                 done += len(x)
                 if len(timing) % 10 == 0 or done == len(indices):
                     print(f'{done}/{len(indices)} slices; elapsed {time.perf_counter()-start_run:.1f}s', flush=True)
-        rows = [dict(model='unet', **row) for row in metrics.rows()]
+        rows = [dict(model=spec['name'], **row) for row in metrics.rows()]
         export_csv(args.output/'patient_metrics.csv', rows)
-        export_csv(args.output/'summary_metrics.csv', [dict(model='unet', **r) for r in evaluation_summary(rows)])
+        export_csv(args.output/'summary_metrics.csv', [dict(model=spec['name'], **r) for r in evaluation_summary(rows)])
         write_json(args.output/'baseline_foreground_summary.json', baseline.summary())
         export_csv(args.output/'batch_timing.csv', timing)
         total = sum(r['model_seconds'] for r in timing)
-        export_csv(args.output/'timing.csv', [{'model': 'unet', 'model_seconds': total,
+        export_csv(args.output/'timing.csv', [{'model': spec['name'], 'model_seconds': total,
             'slices': len(indices), 'patients': len(selected), 'seconds_per_slice': total/len(indices),
             'seconds_per_patient': total/len(selected), 'batch_size': args.batch_size,
             'device': str(device), 'precision': 'float32', 'warmup_batches': 3}])
@@ -109,7 +111,7 @@ def main():
         write_json(args.output/'training_timing.json', training_timing(spec))
         source_files = [Path(__file__), *Path('src').rglob('*.py')]
         write_json(args.output/'run_metadata.json', {
-            'split': args.split, 'pilot': bool(args.max_patients), 'data_kind': dataset.manifest['data_kind'],
+            'model_spec': spec, 'split': args.split, 'pilot': bool(args.max_patients), 'data_kind': dataset.manifest['data_kind'],
             'manifest': str(args.manifest.resolve()), 'manifest_sha256': manifest_hash,
             'data_root': str(dataset.root), 'checkpoint': spec['checkpoint'], 'checkpoint_metadata': metadata,
             'hardware': hardware(device), 'git_commit': subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
@@ -118,7 +120,8 @@ def main():
             'excluded_patients_for_pilot': sorted(set(patients)-selected),
             'annotation_sha256': sha256(args.annotations) if args.annotations else None,
             'limitations': ['Cropped sampled slices, not full volumes', 'Geometry only as supplied in manifest',
-                'No paired model comparisons: only U-Net supplied', 'Brain-mask provenance requires preparation-code confirmation'],
+                'This directory contains one model; use evaluate_models.py for paired comparisons',
+                'Source/mask provenance is recorded in the annotation sidecar when supplied'],
             'protocol': 'Raw predictions; range=1; PSNR floor=1e-12; full SSIM replicated edge padding; baseline complete-brain-window SSIM unchanged; patient macro mean and sample SD'})
         # Select patients by baseline brain-MAE ranking, then fixed middle slice.
         # With verified annotations, choose the evaluated slice with largest whole-tumour area.
