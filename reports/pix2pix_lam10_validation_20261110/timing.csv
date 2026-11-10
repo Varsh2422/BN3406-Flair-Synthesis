@@ -1,0 +1,2 @@
+model,model_seconds,slices,patients,seconds_per_slice,seconds_per_patient,batch_size,device,precision,warmup_batches
+pix2pix_lam10,4141.810768600088,5520,169,0.7503280377898709,24.507756027219454,8,cpu,float32,3

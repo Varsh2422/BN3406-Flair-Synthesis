@@ -1,0 +1,46 @@
+{
+  "variants": [
+    {
+      "model": "pix2pix_ssim",
+      "config_differences_from_main": {
+        "epochs": {
+          "main": 30,
+          "variant": 20
+        },
+        "ssim_weight": {
+          "main": 0.0,
+          "variant": 0.2
+        }
+      },
+      "source_text_matches_main": {
+        "src\\models\\unet.py": true,
+        "src\\metrics.py": true,
+        "src\\engine.py": true,
+        "train_pix2pix.py": true
+      }
+    },
+    {
+      "model": "pix2pix_lam10",
+      "config_differences_from_main": {
+        "lambda_l1": {
+          "main": 100.0,
+          "variant": 10.0
+        },
+        "epochs": {
+          "main": 30,
+          "variant": 20
+        }
+      },
+      "source_text_matches_main": {
+        "src\\models\\unet.py": true,
+        "src\\metrics.py": true,
+        "src\\engine.py": true,
+        "train_pix2pix.py": true
+      }
+    }
+  ],
+  "main_best_ssim_epoch_in_first20": 20,
+  "main_total_epochs": 30,
+  "variant_total_epochs": 20,
+  "note": "Same first-20 validation selection window supported by main log; one seed per setting. U-Net comparison changes other training settings."
+}

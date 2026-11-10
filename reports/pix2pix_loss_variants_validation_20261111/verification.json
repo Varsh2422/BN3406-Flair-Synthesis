@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "split": "val",
+  "patients_per_model": 169,
+  "cases_per_model": 184,
+  "slices_per_model": 5520,
+  "same_records_protocol_and_pixel_window_counts": true,
+  "variant_annotation_sha256": "2fe03eee6ddee0b0a5762db79c8384b0c16515918dca1db0ee8173848f4d679a",
+  "baseline_annotation_equivalence": "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\reports\\pix2pix_validation_20261110\\annotation_equivalence.json",
+  "patient_csv_sha256": {
+    "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\reports\\evaluation_validation_20261107\\patient_metrics.csv": "a8261c7c91f324400d032ad6b665d001cc653d67e99afe9992351accf9058438",
+    "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\reports\\pix2pix_validation_20261110\\patient_metrics.csv": "67a076b7243756a075888c8cf1d98356cbb1b48a32ac6cfc4fd431fe107a5802",
+    "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\reports\\pix2pix_ssim_validation_20261110\\patient_metrics.csv": "5c61fd86af29bd5914a6605791c9674f514b29a5b596511709a150c8842825a0",
+    "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\reports\\pix2pix_lam10_validation_20261110\\patient_metrics.csv": "4739b387f654c6622d886d49723f70df66de6c2701c53819a6b18c79290a98ae"
+  },
+  "test_inference": false,
+  "independent_patient_checks": {
+    "pix2pix_ssim": {
+      "passed": true,
+      "patient_id": "BraTS-GLI-00003",
+      "slices": 30
+    },
+    "pix2pix_lam10": {
+      "passed": true,
+      "patient_id": "BraTS-GLI-00003",
+      "slices": 30
+    }
+  },
+  "figures_visually_reviewed": true
+}

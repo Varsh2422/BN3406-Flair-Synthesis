@@ -1,0 +1,26 @@
+[
+  {
+    "rank": "good",
+    "patient_id": "BraTS-GLI-01081",
+    "case_id": "BraTS-GLI-01081-000",
+    "original_z": 73,
+    "brain_mae": 0.059350401952536894,
+    "selection": "largest verified tumour area"
+  },
+  {
+    "rank": "typical",
+    "patient_id": "BraTS-GLI-01230",
+    "case_id": "BraTS-GLI-01230-000",
+    "original_z": 51,
+    "brain_mae": 0.09408413098938433,
+    "selection": "largest verified tumour area"
+  },
+  {
+    "rank": "poor",
+    "patient_id": "BraTS-GLI-01343",
+    "case_id": "BraTS-GLI-01343-000",
+    "original_z": 96,
+    "brain_mae": 0.19685647448510335,
+    "selection": "largest verified tumour area"
+  }
+]

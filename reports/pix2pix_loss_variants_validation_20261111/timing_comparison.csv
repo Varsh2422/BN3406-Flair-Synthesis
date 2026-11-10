@@ -1,0 +1,5 @@
+model,model_seconds,slices,patients,seconds_per_slice,seconds_per_patient,batch_size,device,precision,warmup_batches,max_batch_seconds,median_batch_seconds,valid_for_speed_comparison,interrupted_model_timing,timing_limitation
+unet,906.7695468005841,5520,169,0.16426984543488843,5.365500276926533,8,cpu,float32,3,,,False,False,Separate sessions and variable concurrent workloads; no controlled speed comparison.
+pix2pix,583.8054564008489,5520,169,0.10576185804363206,3.454470156218041,8,cpu,float32,3,,,False,False,Separate sessions and variable concurrent workloads; no controlled speed comparison.
+pix2pix_ssim,718.8472180000972,5520,169,0.1302259452898727,4.253533834320102,8,cpu,float32,3,1.2882771000731736,1.0783763999934308,False,False,Separate sessions and variable concurrent workloads; no controlled speed comparison.
+pix2pix_lam10,4141.810768600088,5520,169,0.7503280377898709,24.507756027219454,8,cpu,float32,3,3449.8151879999787,1.0531715000397526,False,True,"Interrupted: a timed batch took 3449.815 seconds during a pause. Raw total retained, unsuitable for throughput claims."

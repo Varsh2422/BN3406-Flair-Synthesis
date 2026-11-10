@@ -1,0 +1,31 @@
+{
+  "passed": true,
+  "tolerance": 1e-05,
+  "metrics": {
+    "mae_brain": {
+      "reported": 0.10191971965490089,
+      "reproduced": 0.10191971681775859,
+      "absolute_difference": 2.8371422988726636e-09
+    },
+    "mse_brain": {
+      "reported": 0.01810597085797401,
+      "reproduced": 0.018105969743295165,
+      "absolute_difference": 1.1146788457538914e-09
+    },
+    "psnr_brain": {
+      "reported": 17.84005840069954,
+      "reproduced": 17.84005862573353,
+      "absolute_difference": 2.2503398966478017e-07
+    },
+    "ssim_brain_windows": {
+      "reported": 0.5460791448027992,
+      "reproduced": 0.5460808626612477,
+      "absolute_difference": 1.7178584484911497e-06
+    },
+    "out_of_range_fraction": {
+      "reported": 0.0,
+      "reproduced": 0.0,
+      "absolute_difference": 0.0
+    }
+  }
+}

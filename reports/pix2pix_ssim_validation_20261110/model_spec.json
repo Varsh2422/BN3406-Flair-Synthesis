@@ -1,0 +1,7 @@
+{
+  "name": "pix2pix_ssim",
+  "kind": "unet",
+  "checkpoint": "C:\\Users\\yeobe\\Downloads\\p2p_ssim-20261110T150219Z-1-001\\p2p_ssim\\best_model.pt",
+  "sha256": "890e14d85e9f0a468a899ab0e8d65bc341f285a181999c31f4e489d3b2e397af",
+  "training_report": "C:\\Users\\yeobe\\Downloads\\p2p_ssim-20261110T150219Z-1-001\\p2p_ssim"
+}
