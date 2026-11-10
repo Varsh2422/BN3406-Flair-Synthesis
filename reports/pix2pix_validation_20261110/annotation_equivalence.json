@@ -1,0 +1,6 @@
+{
+  "baseline_annotation_sha256": "73fe1e90375f96b638ed748d1e8807f773694f861959ecad76f44ab8333e73ab",
+  "regenerated_pix2pix_annotation_sha256": "2fe03eee6ddee0b0a5762db79c8384b0c16515918dca1db0ee8173848f4d679a",
+  "comparison": "After substituting the equivalent baseline manifest hash, annotation sidecar bytes match exactly, including every segmentation array hash.",
+  "verified_cases": 184
+}

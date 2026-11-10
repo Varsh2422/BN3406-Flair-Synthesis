@@ -1,0 +1,13 @@
+{
+  "checkpoint": "C:\\Users\\yeobe\\Downloads\\pix2pix_runs\\p2p_main_gpu\\best_model.pt",
+  "checkpoint_sha256": "db0bd0742c64bdc5e870e74fb6ef0ace77954948ed8e8ad1894b47f8eff4c489",
+  "epoch": 20,
+  "baseline_manifest_sha256": "9e0a2679c633c6528830050d1e5aefcbb13c3090accfb3b99909306493dda983",
+  "pix2pix_manifest_sha256": "1f8ad506fefd6b8452a3d40f14858846644a29952ad582ded0513b5ac1e89cf3",
+  "parsed_manifests_equal": true,
+  "generator_source_equal_after_newline_normalization": true,
+  "foreground_metrics_source_preserved": true,
+  "training_epochs": 30,
+  "summed_epoch_seconds": 16552.420503974,
+  "protocol": "validation only; CPU float32, batch 8, four threads; raw sigmoid output; no postprocessing; no test inference"
+}

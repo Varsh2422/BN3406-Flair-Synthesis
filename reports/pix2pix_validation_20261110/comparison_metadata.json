@@ -1,0 +1,11 @@
+{
+  "baseline_report": "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\reports\\evaluation_validation_20261107",
+  "baseline_patient_metrics_sha256": "a8261c7c91f324400d032ad6b665d001cc653d67e99afe9992351accf9058438",
+  "pix2pix_patient_metrics_sha256": "67a076b7243756a075888c8cf1d98356cbb1b48a32ac6cfc4fd431fe107a5802",
+  "same_manifest_content": true,
+  "same_records": true,
+  "same_protocol": true,
+  "same_annotations": "Exact old sidecar fingerprint recovered after substituting equivalent manifest serialization hash and Windows CRLF encoding",
+  "scope": "Validation only. U-Net epoch 30 vs pix2pix epoch 20. Test untouched.",
+  "timing_limitation": "U-Net measured in an earlier session with some concurrent workloads. Do not claim a controlled speed comparison."
+}

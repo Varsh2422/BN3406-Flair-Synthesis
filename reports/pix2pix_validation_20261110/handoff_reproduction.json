@@ -1,0 +1,32 @@
+{
+  "epoch": 20,
+  "tolerance": 1e-05,
+  "passed": true,
+  "metrics": {
+    "mae_brain": {
+      "handoff_mean": 0.09884295776983285,
+      "evaluated_mean": 0.09884295514821104,
+      "absolute_difference": 2.6216218085295395e-09
+    },
+    "mse_brain": {
+      "handoff_mean": 0.016856053874038806,
+      "evaluated_mean": 0.016856052938064137,
+      "absolute_difference": 9.359746692971793e-10
+    },
+    "psnr_brain": {
+      "handoff_mean": 18.14109542532881,
+      "evaluated_mean": 18.14109565424195,
+      "absolute_difference": 2.2891314088724357e-07
+    },
+    "ssim_brain_windows": {
+      "handoff_mean": 0.5716748903110572,
+      "evaluated_mean": 0.5716765987923159,
+      "absolute_difference": 1.708481258688721e-06
+    },
+    "out_of_range_fraction": {
+      "handoff_mean": 0.0,
+      "evaluated_mean": 0.0,
+      "absolute_difference": 0.0
+    }
+  }
+}
