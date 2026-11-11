@@ -1,0 +1,7 @@
+{
+  "main_annotation_sha256": "fd178b8ec6ed28358217db0b4eac2888f8ce440be5177a486ea2cf71bc163f0c",
+  "unet_annotation_sha256": "0227a3906fbf4f42a58247edc9475088b841413cdd35241eb74997a0f06ba8df",
+  "records_identical": true,
+  "labels_identical": true,
+  "explanation": "Original manifests have equal parsed contents but distinct byte hashes. Sidecars reference the same verified segmentation files and differ only in original manifest identity."
+}

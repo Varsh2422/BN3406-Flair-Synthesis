@@ -1,0 +1,18 @@
+{
+  "logged_epochs": 30,
+  "summed_logged_epoch_seconds": 24320.539591060002,
+  "total_session_seconds": null,
+  "hardware": {
+    "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "numpy": "2.4.6",
+    "device": "cuda",
+    "cuda_version": "13.0",
+    "gpu_name": "Tesla T4",
+    "git_commit": "unavailable",
+    "git_has_uncommitted_changes": true
+  },
+  "log_sha256": "ffbbcc9b37cd853b8b467b715886f107b12cbf0d0c0b60be1e2a7424029ddd5d",
+  "limitation": "Logged epoch times exclude session setup and interruptions; hardware/budgets may differ."
+}

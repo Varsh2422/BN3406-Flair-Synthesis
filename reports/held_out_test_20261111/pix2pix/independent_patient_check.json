@@ -1,0 +1,38 @@
+{
+  "patient_id": "BraTS-GLI-00000",
+  "slices": 30,
+  "method": "Fresh CPU inference; independent float64 NumPy pixel sums for all retained slices/timepoints of first sorted patient. No EvaluationMetrics aggregation used.",
+  "passed": true,
+  "checks": {
+    "mae_full": {
+      "exported": 0.04690832161210263,
+      "numpy": 0.04690832161228479,
+      "absolute_difference": 1.8215984276537256e-13
+    },
+    "mae_brain": {
+      "exported": 0.09204124546562854,
+      "numpy": 0.09204124546624312,
+      "absolute_difference": 6.145778330690632e-13
+    },
+    "mae_whole_tumour": {
+      "exported": 0.11652065982598774,
+      "numpy": 0.1165206598349132,
+      "absolute_difference": 8.925471473020252e-12
+    },
+    "mae_ed": {
+      "exported": 0.09987841318262385,
+      "numpy": 0.0998784131852659,
+      "absolute_difference": 2.6420532428517163e-12
+    },
+    "psnr_full": {
+      "exported": 22.152842949824873,
+      "numpy": 22.15284294967929,
+      "absolute_difference": 1.4558310112988693e-10
+    },
+    "psnr_brain": {
+      "exported": 18.785554775005576,
+      "numpy": 18.785554774779364,
+      "absolute_difference": 2.262119380702643e-10
+    }
+  }
+}

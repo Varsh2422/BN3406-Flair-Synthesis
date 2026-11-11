@@ -1,0 +1,8 @@
+{
+  "name": "pix2pix_lam10",
+  "kind": "unet",
+  "checkpoint": "C:\\Users\\yeobe\\Downloads\\p2p_lam10-20261110T150224Z-1-001\\p2p_lam10\\best_model.pt",
+  "sha256": "77ef6987f7e3a1b38d9839da54bb9cda95e288f5641793e19a57dff56075e491",
+  "frozen": true,
+  "training_report": "C:\\Users\\yeobe\\Downloads\\p2p_lam10-20261110T150224Z-1-001\\p2p_lam10"
+}

@@ -1,0 +1,2 @@
+model,model_seconds,slices,patients,seconds_per_slice,seconds_per_patient,batch_size,device,precision,warmup_batches
+pix2pix_ssim,671.0703690985683,5670,171,0.11835456245124662,3.9243881233834403,8,cpu,float32,3

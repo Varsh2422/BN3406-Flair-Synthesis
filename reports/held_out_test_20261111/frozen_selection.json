@@ -1,0 +1,80 @@
+{
+  "status": "frozen",
+  "date": "2026-11-11",
+  "user_authorization": "do the held out test evaluation on all four models",
+  "headline_pix2pix": "pix2pix",
+  "baseline": "unet",
+  "selection_basis": "Validation: main pix2pix has the best MAE/PSNR and WT/ED MAE among pix2pix runs. SSIM and lambda10 are ablations. Do not change headline model using test scores.",
+  "models": [
+    {
+      "spec": {
+        "name": "unet",
+        "kind": "unet",
+        "checkpoint": "C:\\Users\\yeobe\\Downloads\\BN3406 Baseline training and handoff\\runs\\unet30_baseline_20261104_133128_544416\\best_model.pt",
+        "sha256": "c767f6034c209e12bfa28b183e1f2fa2105762ee70569f9aaed3287498a9ac1e",
+        "frozen": true,
+        "training_report": "C:\\Users\\yeobe\\Downloads\\BN3406 Baseline training and handoff\\runs\\unet30_baseline_20261104_133128_544416"
+      },
+      "spec_path": "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\outputs\\held_out_test_work_20261111\\unet_spec.json",
+      "manifest": "C:\\Users\\yeobe\\Downloads\\BN3406 Baseline training and handoff\\runs\\unet30_baseline_20261104_133128_544416\\manifest.json",
+      "manifest_sha256": "9e0a2679c633c6528830050d1e5aefcbb13c3090accfb3b99909306493dda983",
+      "epoch": 30,
+      "input_mode": "all",
+      "validation_report": "evaluation_validation_20261107"
+    },
+    {
+      "spec": {
+        "name": "pix2pix",
+        "kind": "unet",
+        "checkpoint": "C:\\Users\\yeobe\\Downloads\\pix2pix_runs\\p2p_main_gpu\\best_model.pt",
+        "sha256": "db0bd0742c64bdc5e870e74fb6ef0ace77954948ed8e8ad1894b47f8eff4c489",
+        "frozen": true,
+        "training_report": "C:\\Users\\yeobe\\Downloads\\pix2pix_runs\\p2p_main_gpu"
+      },
+      "spec_path": "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\outputs\\held_out_test_work_20261111\\pix2pix_spec.json",
+      "manifest": "C:\\Users\\yeobe\\Downloads\\pix2pix_runs\\p2p_main_gpu\\manifest.json",
+      "manifest_sha256": "1f8ad506fefd6b8452a3d40f14858846644a29952ad582ded0513b5ac1e89cf3",
+      "epoch": 20,
+      "input_mode": "all",
+      "validation_report": "pix2pix_validation_20261110"
+    },
+    {
+      "spec": {
+        "name": "pix2pix_ssim",
+        "kind": "unet",
+        "checkpoint": "C:\\Users\\yeobe\\Downloads\\p2p_ssim-20261110T150219Z-1-001\\p2p_ssim\\best_model.pt",
+        "sha256": "890e14d85e9f0a468a899ab0e8d65bc341f285a181999c31f4e489d3b2e397af",
+        "frozen": true,
+        "training_report": "C:\\Users\\yeobe\\Downloads\\p2p_ssim-20261110T150219Z-1-001\\p2p_ssim"
+      },
+      "spec_path": "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\outputs\\held_out_test_work_20261111\\pix2pix_ssim_spec.json",
+      "manifest": "C:\\Users\\yeobe\\Downloads\\p2p_ssim-20261110T150219Z-1-001\\p2p_ssim\\manifest.json",
+      "manifest_sha256": "1f8ad506fefd6b8452a3d40f14858846644a29952ad582ded0513b5ac1e89cf3",
+      "epoch": 10,
+      "input_mode": "all",
+      "validation_report": "pix2pix_ssim_validation_20261110"
+    },
+    {
+      "spec": {
+        "name": "pix2pix_lam10",
+        "kind": "unet",
+        "checkpoint": "C:\\Users\\yeobe\\Downloads\\p2p_lam10-20261110T150224Z-1-001\\p2p_lam10\\best_model.pt",
+        "sha256": "77ef6987f7e3a1b38d9839da54bb9cda95e288f5641793e19a57dff56075e491",
+        "frozen": true,
+        "training_report": "C:\\Users\\yeobe\\Downloads\\p2p_lam10-20261110T150224Z-1-001\\p2p_lam10"
+      },
+      "spec_path": "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\outputs\\held_out_test_work_20261111\\pix2pix_lam10_spec.json",
+      "manifest": "C:\\Users\\yeobe\\Downloads\\p2p_lam10-20261110T150224Z-1-001\\p2p_lam10\\manifest.json",
+      "manifest_sha256": "1f8ad506fefd6b8452a3d40f14858846644a29952ad582ded0513b5ac1e89cf3",
+      "epoch": 20,
+      "input_mode": "all",
+      "validation_report": "pix2pix_lam10_validation_20261110"
+    }
+  ],
+  "protocol": "Reuse unchanged shared evaluator, raw predictions; patient-macro mean/sample SD; full MAE/PSNR/replicated-edge SSIM, brain MAE and supplementary PSNR/window SSIM, reference WT/ED MAE; data_range=1",
+  "device": "cpu",
+  "precision": "float32",
+  "batch_size": 8,
+  "cpu_threads": 4,
+  "test_tuning": false
+}

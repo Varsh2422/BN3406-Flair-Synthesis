@@ -1,0 +1,8 @@
+{
+  "name": "pix2pix",
+  "kind": "unet",
+  "checkpoint": "C:\\Users\\yeobe\\Downloads\\pix2pix_runs\\p2p_main_gpu\\best_model.pt",
+  "sha256": "db0bd0742c64bdc5e870e74fb6ef0ace77954948ed8e8ad1894b47f8eff4c489",
+  "frozen": true,
+  "training_report": "C:\\Users\\yeobe\\Downloads\\pix2pix_runs\\p2p_main_gpu"
+}

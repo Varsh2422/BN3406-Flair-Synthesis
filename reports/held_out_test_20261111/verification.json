@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "scope": "held-out test",
+  "models": 4,
+  "patients_per_model": 171,
+  "cases_per_model": 189,
+  "slices_per_model": 5670,
+  "same_records_and_protocol": true,
+  "same_prediction_indices": true,
+  "same_metric_pixel_window_coverage": true,
+  "complete_annotations": true,
+  "patient_csv_sha256": {
+    "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\reports\\held_out_test_20261111\\unet\\patient_metrics.csv": "c5772960c38228709ff0983e103e5e86e9f1a06b5f954afcfd7d61af22a15fd1",
+    "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\reports\\held_out_test_20261111\\pix2pix\\patient_metrics.csv": "d74303b9d0eb55e108b4c295fe873c2135decda4b528f85cb87be65c5b28d697",
+    "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\reports\\held_out_test_20261111\\pix2pix_ssim\\patient_metrics.csv": "5bfb57199f82541aae39dc8336f2ef9833175ca6be78b32dc126b0e5ef62b016",
+    "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\reports\\held_out_test_20261111\\pix2pix_lam10\\patient_metrics.csv": "9c7779d25814d7a418139fd604b068e1bb914e443a61425e66451139eb760d72"
+  },
+  "frozen_selection_sha256": "08cc8fc3608501042b15856c9e258b2fa3c7b783426efc59cc677af03c0fd67e",
+  "headline_pix2pix_preselected": "pix2pix",
+  "test_used_for_tuning": false,
+  "independent_patient_checks": {
+    "unet": {
+      "passed": true,
+      "patient_id": "BraTS-GLI-00000",
+      "slices": 30
+    },
+    "pix2pix": {
+      "passed": true,
+      "patient_id": "BraTS-GLI-00000",
+      "slices": 30
+    },
+    "pix2pix_ssim": {
+      "passed": true,
+      "patient_id": "BraTS-GLI-00000",
+      "slices": 30
+    },
+    "pix2pix_lam10": {
+      "passed": true,
+      "patient_id": "BraTS-GLI-00000",
+      "slices": 30
+    }
+  },
+  "qualitative_review": {
+    "status": "passed",
+    "method": "Visually inspected all six combined PNGs: matched geometry/contours, fixed ranges, titles, numerical labels and unclipped layout. Illustrative examples retain the prespecified U-Net ranking.",
+    "figures_sha256": {
+      "full_image_comparison.png": "22a49e1eae36c83a3f95dbf15d4645954ff469438e7c2ecb8f2e75433443a329",
+      "regional_mae_comparison.png": "6d5391952adb49732e73bbbdcc89e7382497e9abad0195d388a32c7d0a4179b8",
+      "patient_improvement_comparison.png": "52105f90f1eedc1d8f718613c201c9dee7f67c21423ac570a4965c52e5d7d5d9",
+      "good_four_model_comparison.png": "3aef9b4a156b10ccb2bd71279c23b6f31923ae561632f2109561a0654d0800a3",
+      "typical_four_model_comparison.png": "3caaf03870d728b3d68037773b68afc0b0c5bd30b715c607dcfc10ed86a7b4fb",
+      "poor_four_model_comparison.png": "7dde10970ef0fded335e7086885fe71e8b8a68aec60e24a17581a49fd3dc18e5"
+    }
+  },
+  "maximum_independent_mae_difference": 1.8582552163692867e-11,
+  "maximum_independent_psnr_difference": 3.978115614700073e-10
+}

@@ -1,0 +1,25 @@
+{
+  "verified_test_cases": 189,
+  "maximum_prepared_source_difference": 1.6367724720023347e-07,
+  "no_resampling": true,
+  "brain_mask": "exact input-union match",
+  "raw_source_audit": "C:\\Users\\yeobe\\Documents\\GitHub\\BN3406-Flair-Synthesis\\outputs\\annotations_test_20261111\\source_alignment_audit.json",
+  "raw_source_audit_sha256": "e83695bf726d46fa8497f695a3f570de3307c871ffc43ca7e7c874606bb8a841",
+  "labels": {
+    "allowed": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "whole_tumour": [
+      1,
+      2,
+      3
+    ],
+    "ed": [
+      2
+    ],
+    "source": "https://www.synapse.org/Synapse%3Asyn51156910/discussion/threadId%3D10189"
+  }
+}

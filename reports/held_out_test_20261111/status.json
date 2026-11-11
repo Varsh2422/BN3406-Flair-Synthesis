@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "split": "test",
+  "completed_models": [
+    "unet",
+    "pix2pix",
+    "pix2pix_ssim",
+    "pix2pix_lam10"
+  ],
+  "patients_per_model": 171,
+  "cases_per_model": 189,
+  "slices_per_model": 5670,
+  "numerical_verification": "passed",
+  "combined_figure_review": "passed",
+  "headline_pix2pix_preselected": "pix2pix",
+  "test_used_for_tuning": false,
+  "remaining": null,
+  "timing_limitation": "U-Net timed batch interrupted; do not use raw U-Net timing for throughput or speed comparison"
+}

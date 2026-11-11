@@ -1,0 +1,8 @@
+{
+  "name": "unet",
+  "kind": "unet",
+  "checkpoint": "C:\\Users\\yeobe\\Downloads\\BN3406 Baseline training and handoff\\runs\\unet30_baseline_20261104_133128_544416\\best_model.pt",
+  "sha256": "c767f6034c209e12bfa28b183e1f2fa2105762ee70569f9aaed3287498a9ac1e",
+  "frozen": true,
+  "training_report": "C:\\Users\\yeobe\\Downloads\\BN3406 Baseline training and handoff\\runs\\unet30_baseline_20261104_133128_544416"
+}
