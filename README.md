@@ -17,8 +17,6 @@ The following ZIP archives are hosted on Google Drive.
 | U-Net bundle (.tar.gz) | [Download archive](https://drive.google.com/file/d/1lCTXoab1cyOPWwH_TOJfSN7ySzflFu9l/view?usp=drive_link) |
 | U-Net training code (.zip) | [Download archive](https://drive.google.com/file/d/16FSvMYVt8P60Av2yQZ4vPRPusQscGdhm/view?usp=drive_link) |
 
-Open an archive link and select Download in Google Drive.
-
 Open a link and select Download in Google Drive to obtain the ZIP archive.
 
 # BN3406-Flair-Synthesis
