@@ -1,3 +1,26 @@
+## Supplementary Pix2pix archives
+
+The following ZIP archives are hosted on Google Drive.
+
+| Archive | Download |
+|---|---|
+| Pix2pix — SSIM | [Download ZIP](https://drive.google.com/file/d/1bWMvrAYdAdO1F2eHWwg0bIK2NwH8Nqsv/view?usp=drive_link) |
+| Pix2pix — lam10 | [Download ZIP](https://drive.google.com/file/d/13RXehtAKFHY2hJy23CkmOHcDuPXUIjte/view?usp=drive_link) |
+| Pix2pix runs | [Download ZIP](https://drive.google.com/file/d/1IlfTFiMosVThsNhQawbmsYayZb7sbPtN/view?usp=drive_link) |
+
+## Supplementary U-Net files
+
+| Resource | Link |
+|---|---|
+| U-Net baseline folder | [Open folder](https://drive.google.com/drive/folders/1GFH6bMeIkmf1cVPTaoLDU2MbZLxBG4F4?usp=drive_link) |
+| Timestamped U-Net baseline folder | [Open folder](https://drive.google.com/drive/folders/1EouWzyyas-qlhOoS8P5qhbQB8BKOaIj7?usp=drive_link) |
+| U-Net bundle (.tar.gz) | [Download archive](https://drive.google.com/file/d/1lCTXoab1cyOPWwH_TOJfSN7ySzflFu9l/view?usp=drive_link) |
+| U-Net training code (.zip) | [Download archive](https://drive.google.com/file/d/16FSvMYVt8P60Av2yQZ4vPRPusQscGdhm/view?usp=drive_link) |
+
+Open an archive link and select Download in Google Drive.
+
+Open a link and select Download in Google Drive to obtain the ZIP archive.
+
 # BN3406-Flair-Synthesis
 T2-FLAIR synthesis from T1n, T1c and T2w using U-Net and pix2pix
 
