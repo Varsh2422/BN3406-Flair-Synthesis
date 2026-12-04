@@ -1,0 +1,11 @@
+#!/bin/bash
+#PBS -l select=1:ncpus=36:mpiprocs=1:ompthreads=36:ngpus=1
+#PBS -l walltime=12:00:00
+#PBS -j oe
+# One GPU job on the Personal Budget (no -P line). Resource line follows Vanda's own "hpc gpu" sample.
+# Submitted by submit.sh.
+cd "$PBS_O_WORKDIR"
+module load singularity/1.3.1 2>/dev/null || module load msingularity 2>/dev/null
+if [ "$CMD" = compare ]; then args="compare"; else args="train $NAME"; fi
+singularity exec --nv -e -B /scratch /app1/common/singularity-img/vanda/pytorch_2.5_cuda_12.4_unsloth.sif \
+    python3 -u ablate.py $args >> "logs/$NAME.log" 2>&1
