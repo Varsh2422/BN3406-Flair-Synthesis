@@ -19,6 +19,23 @@ The following ZIP archives are hosted on Google Drive.
 
 Open a link and select Download in Google Drive to obtain the ZIP archive.
 
+## Prepared dataset
+
+The prepared dataset is available on Google Drive:
+
+[Open prepared_30 dataset](https://drive.google.com/drive/folders/1O8iOtBE_nh5aoM6GtDGp4P8T0T8b8TBU?usp=drive_link)
+
+The folder contains:
+
+- `train/` — training split
+- `val/` — validation split
+- `test/` — test split
+- `manifest.json` — dataset manifest
+
+Download the dataset from Google Drive and preserve its folder structure.
+Update the data path in the relevant training script or configuration
+to point to the downloaded folder.
+
 # BN3406-Flair-Synthesis
 T2-FLAIR synthesis from T1n, T1c and T2w using U-Net and pix2pix
 
