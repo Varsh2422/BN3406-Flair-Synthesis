@@ -1,0 +1,70 @@
+{
+  "run_name": "p2p_ssim",
+  "completed_epoch": 20,
+  "best_validation_ssim": 0.5980740832134677,
+  "model_config": {
+    "in_channels": 3,
+    "out_channels": 1,
+    "features": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "output_activation": "sigmoid"
+  },
+  "discriminator_config": {
+    "in_channels": 4,
+    "base": 64,
+    "n_layers": 3
+  },
+  "training_config": {
+    "seed": 42,
+    "features": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "output_activation": "sigmoid",
+    "epochs": 20,
+    "batch_size": 8,
+    "lr_g": 0.0002,
+    "lr_d": 0.0002,
+    "betas": [
+      0.5,
+      0.999
+    ],
+    "weight_decay": 0.0,
+    "patience": 0,
+    "augment": false,
+    "num_workers": 0,
+    "cpu_threads": 4,
+    "grad_clip": 5.0,
+    "amp": true,
+    "input_mode": "all",
+    "gan_mode": "vanilla",
+    "lambda_l1": 100.0,
+    "ssim_weight": 0.2,
+    "tumour_weight": 0.0,
+    "d_base": 64,
+    "d_layers": 3,
+    "synthetic_size": 64,
+    "synthetic_counts": [
+      24,
+      8,
+      8
+    ],
+    "debug_overfit": false
+  },
+  "manifest_sha256": "1f8ad506fefd6b8452a3d40f14858846644a29952ad582ded0513b5ac1e89cf3",
+  "input_order": [
+    "t1n",
+    "t1c",
+    "t2w"
+  ],
+  "intensity_range": [
+    0,
+    1
+  ]
+}
